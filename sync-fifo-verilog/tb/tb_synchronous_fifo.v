@@ -158,6 +158,14 @@ module tb_synchronous_fifo;
       drive(0, 8'h00, 1);
     idle(2);
 
+    $display("Simultaneous requests at empty and full");
+    drive(1, 'hA5, 1); // empty: accept only the write
+    for (i = 1; i < DEPTH; i = i + 1)
+      drive(1, i, 0);
+    drive(1, 'hFF, 1); // full: return A5 and discard FF
+    repeat (DEPTH - 1) drive(0, 0, 1);
+    idle(2); // scoreboard checks the last word and the empty flag
+
     // TEST 4: simultaneous read and write, steady occupancy
     $display("--- TEST 4: simultaneous read/write ---");
     for (i = 0; i < 4; i = i + 1)
