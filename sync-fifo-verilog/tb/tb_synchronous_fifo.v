@@ -42,7 +42,6 @@ module tb_synchronous_fifo;
   integer               ref_head  = 0;        // next entry to read
   integer               ref_tail  = 0;        // next slot to write
   reg  [DATA_WIDTH-1:0] chk_expected;         // expected data_out after a read
-  reg                   chk_pending = 0;      // a read happened last edge
   reg                   wr_ok, rd_ok;         // operations accepted this edge
   integer               errors     = 0;
   integer               num_writes = 0;
@@ -53,7 +52,7 @@ module tb_synchronous_fifo;
       ref_count   = 0;
       ref_head    = 0;
       ref_tail    = 0;
-      chk_pending = 0;
+      chk_expected = 0;
     end else begin
       // 1) Flags must match the model (state from previous edge)
       if ((empty !== (ref_count == 0)) || (full !== (ref_count == DEPTH))) begin
@@ -62,13 +61,12 @@ module tb_synchronous_fifo;
                  $time, empty, full, ref_count);
       end
 
-      // 2) data_out must match the read accepted on the previous edge
-      if (chk_pending && (data_out !== chk_expected)) begin
+      // 2) The output holds its last read value until another read or reset.
+      if (data_out !== chk_expected) begin
         errors = errors + 1;
         $display("ERROR @%0t: data_out=%h expected=%h",
                  $time, data_out, chk_expected);
       end
-      chk_pending = 0;
 
       // 3) Decide which operations the DUT accepts (uses pre-edge state)
       wr_ok = w_en && (ref_count < DEPTH);
@@ -79,7 +77,6 @@ module tb_synchronous_fifo;
         chk_expected = ref_mem[ref_head];
         ref_head     = (ref_head + 1) % DEPTH;
         ref_count    = ref_count - 1;
-        chk_pending  = 1;
         num_reads    = num_reads + 1;
       end
       if (wr_ok) begin
@@ -212,7 +209,7 @@ module tb_synchronous_fifo;
     if (errors == 0)
       $display("TEST PASSED");
     else
-      $display("TEST FAILED with %0d error(s)", errors);
+      $fatal(1, "TEST FAILED with %0d error(s)", errors);
 
     $finish;
   end
@@ -220,8 +217,7 @@ module tb_synchronous_fifo;
   // Safety net in case something hangs
   initial begin
     #100000;
-    $display("TIMEOUT");
-    $finish;
+    $fatal(1, "TIMEOUT");
   end
 
 endmodule
