@@ -8,8 +8,8 @@
 
 module tb_synchronous_fifo;
 
-  localparam DEPTH      = 8;
-  localparam DATA_WIDTH = 8;
+  parameter DEPTH      = 8;
+  parameter DATA_WIDTH = 8;
 
   // ---------- DUT signals ----------
   reg                    clk = 0;
@@ -135,6 +135,8 @@ module tb_synchronous_fifo;
     r_en    = 0;
     data_in = 0;
     do_reset;
+
+    $display("FIFO configuration: depth=%0d width=%0d", DEPTH, DATA_WIDTH);
 
     // TEST 1: basic write then read in order
     $display("\n--- TEST 1: basic write/read ---");

@@ -52,3 +52,7 @@ Tested on EDA Playground with Siemens EDA Questa 2022.2.
    - **Open EPWave after run:** checked (optional)
 5. Click **Run**. The log should end with `TEST PASSED`.
 
+
+## Run the parameter regression
+
+From the directory containing the Makefile, run `make regression` (or `wsl -e make regression` from PowerShell with the tools installed in WSL). This runs the same scoreboard at depth/width settings 2/4, 8/8 and 16/16 using GNU Make and Icarus Verilog. For one configuration, run e.g. `make 16x16`. Each run writes its waveform under `sim/<depth>x<width>/` and returns a failure status if a check fails.
