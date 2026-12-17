@@ -55,4 +55,21 @@ Tested on EDA Playground with Siemens EDA Questa 2022.2.
 
 ## Run the parameter regression
 
-From the directory containing the Makefile, run `make regression` (or `wsl -e make regression` from PowerShell with the tools installed in WSL). This runs the same scoreboard at depth/width settings 2/4, 8/8 and 16/16 using GNU Make and Icarus Verilog. For one configuration, run e.g. `make 16x16`. Each run writes its waveform under `sim/<depth>x<width>/` and returns a failure status if a check fails.
+In a WSL shell, start in the directory containing `rtl/` and `tb/`. Paste this block to compile and run all three configurations with Icarus Verilog. Each run saves its waveform under `sim/<depth>x<width>/`.
+
+```sh
+(
+  set -e
+  for config in 2x4 8x8 16x16; do
+    depth=${config%x*}
+    width=${config#*x}
+    out="sim/$config"
+    mkdir -p "$out"
+    iverilog -g2005 -s tb_synchronous_fifo \
+      -Ptb_synchronous_fifo.DEPTH="$depth" \
+      -Ptb_synchronous_fifo.DATA_WIDTH="$width" \
+      -o "$out/fifo.vvp" rtl/synchronous_fifo.v tb/tb_synchronous_fifo.v
+    (cd "$out" && vvp fifo.vvp)
+  done
+)
+```
