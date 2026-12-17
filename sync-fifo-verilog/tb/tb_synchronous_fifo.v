@@ -126,6 +126,7 @@ module tb_synchronous_fifo;
   endtask
 
   // ---------- Test sequence ----------
+  localparam [DATA_WIDTH-1:0] RESET_READ_VALUE = 'hA5;
   integer i;
 
   initial begin
@@ -189,6 +190,22 @@ module tb_synchronous_fifo;
     for (i = 0; i < 3; i = i + 1)
       drive(0, 8'h00, 1);
     idle(3);
+
+    $display("Synchronous reset timing");
+    drive(1, RESET_READ_VALUE, 0);
+    drive(1, 'h3C, 0);
+    drive(0, 0, 1);
+    drive(0, 0, 0);
+    rst_n = 0;
+    #1; // Still before the rising edge: one queued word and the previous read value.
+    if (empty !== 1'b0 || full !== 1'b0 || data_out !== RESET_READ_VALUE)
+      $fatal(1, "FIFO changed before reset clock edge: empty=%b full=%b data_out=%h", empty, full, data_out);
+    @(posedge clk);
+    #1;
+    if (empty !== 1'b1 || full !== 1'b0 || data_out !== 0)
+      $fatal(1, "FIFO did not clear on reset clock edge: empty=%b full=%b data_out=%h", empty, full, data_out);
+    @(negedge clk);
+    rst_n = 1;
 
     // ---------- Summary ----------
     $display("\nWrites accepted: %0d, Reads accepted: %0d", num_writes, num_reads);
