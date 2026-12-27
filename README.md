@@ -1,4 +1,4 @@
-﻿# Synchronous FIFO design and verification
+# Synchronous FIFO design and verification
 
 This repository contains a parameterized, single-clock FIFO in Verilog-2005 and a self-checking testbench. The default FIFO holds eight 8-bit words. The testbench checks ordering, full and empty flags, and registered read data against an independent reference model.
 
@@ -25,7 +25,18 @@ The RTL uses an extra phase bit on each pointer to distinguish full from empty a
 
 ## SystemVerilog verification upgrade
 
-A separate, locally developed SystemVerilog version adds an occupancy counter and explicit address wrap for non-power-of-two depths. Its native class-based testbench includes a queue scoreboard, 28 selectable scenarios, 25 bound assertions and functional coverage. The upgrade sources and their execution logs are currently outside this repository.
+The SystemVerilog FIFO uses an occupancy counter and explicit pointer wrap to support non-power-of-two depths. The class testbench checks observed transfers against an independent queue and collects functional coverage across 28 selectable scenarios. A separate checker binds 25 assertions to the DUT.
+
+[SystemVerilog RTL](sync-fifo-systemverilog-dv/rtl/) · [Class testbench](sync-fifo-systemverilog-dv/tb/) · [Test scenarios](sync-fifo-systemverilog-dv/tests/) · [Bound assertions](sync-fifo-systemverilog-dv/assertions/)
+
+To run the first registered-read scenario in Questa, start at the repository root.
+
+```sh
+cd sync-fifo-systemverilog-dv
+vlib work
+vlog -sv +incdir+tb +incdir+tests tb/fifo_if.sv tb/fifo_pkg.sv rtl/sync_fifo.sv assertions/fifo_assertions.sv assertions/fifo_bind.sv tb/fifo_tb_top.sv
+vsim -c -coverage -sv_seed 1 fifo_tb_top +TEST=TC03 +SEED=1 -do "run -all; quit -f"
+```
 
 | Local verification run | Result |
 |---|---|
